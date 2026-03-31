@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yağmur Suyu Avcısı</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;600;800&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #0f172a 0%, #020617 100%);
+            color: #f8fafc;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            height: 60px; background: rgba(2, 6, 23, 0.9); border-bottom: 2px solid #06b6d4;
+            display: flex; justify-content: space-between; align-items: center; padding: 0 2rem;
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.15); z-index: 50;
+        }
+        .navbar h1 { font-size: 1.3rem; font-family: 'Chakra Petch', sans-serif; color: #06b6d4; letter-spacing: 2px; }
+        .nav-right { display: flex; align-items: center; gap: 1rem; }
+        
+        .sys-btn {
+            background: rgba(6, 182, 212, 0.1); border: 1px solid #06b6d4; color: #cffafe;
+            padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-size: 1rem; font-weight: 600;
+            transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+        }
+        .sys-btn:hover { background: #06b6d4; color: #000; }
+        .help-btn { width: 36px; height: 36px; border-radius: 50%; padding: 0; font-size: 1.2rem; }
+
+        /* Ana Ekran */
+        .dashboard {
+            flex: 1; display: grid; grid-template-columns: 350px 1fr 320px; gap: 1rem; padding: 1rem;
+        }
+
+        .panel { 
+            background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(10px); 
+            border: 1px solid #1e293b; border-radius: 12px; 
+            padding: 1.2rem; display: flex; flex-direction: column; overflow-y: auto;
+        }
+        .panel::-webkit-scrollbar { display: none; }
+        .panel-title { font-size: 1rem; color: #94a3b8; letter-spacing: 2px; margin-bottom: 1rem; font-family: 'Chakra Petch', sans-serif; border-bottom: 1px solid #334155; padding-bottom: 0.5rem; text-transform: uppercase; }
+
+        /* SOL PANEL: Bileşenler */
+        .category-group { margin-bottom: 1.5rem; }
+        .category-name { font-size: 0.9rem; color: #06b6d4; font-weight: bold; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 5px; }
+        
+        .part-card {
+            background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 0.8rem;
+            margin-bottom: 0.5rem; cursor: pointer; transition: 0.2s; display: flex; justify-content: space-between; align-items: center;
+        }
+        .part-card:hover { border-color: #06b6d4; }
+        .part-card.active { background: rgba(6, 182, 212, 0.15); border-color: #06b6d4; box-shadow: 0 0 10px rgba(6, 182, 212, 0.2); }
+        .part-info h4 { font-size: 0.95rem; color: #f8fafc; margin-bottom: 0.2rem; }
+        .part-info p { font-size: 0.75rem; color: #94a3b8; }
+        .part-price { font-family: 'Chakra Petch', sans-serif; font-weight: bold; color: #fbbf24; font-size: 1.1rem; }
+
+        /* ORTA PANEL: Görselleştirme */
+        .sim-container { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 2rem; }
+        
+        .cloud { position: absolute; top: 10%; font-size: 5rem; filter: drop-shadow(0 0 20px rgba(255,255,255,0.2)); z-index: 10; transition: 0.5s; opacity: 0.8; }
+        .cloud.storm { filter: drop-shadow(0 0 30px #06b6d4); transform: scale(1.2); }
+        
+        .rain-area { position: absolute; top: 20%; width: 300px; height: 40%; display: none; }
+        .rain-drop { position: absolute; width: 2px; height: 15px; background: #0ea5e9; animation: fall 0.5s linear infinite; }
+        @keyframes fall { to { transform: translateY(200px); opacity: 0; } }
+
+        .house { position: relative; width: 200px; height: 150px; background: #334155; border-radius: 8px 8px 0 0; z-index: 5; margin-right: 150px; border: 2px solid #475569; }
+        .roof { position: absolute; top: -50px; left: -20px; width: 240px; height: 50px; background: #1e293b; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); border-bottom: 4px solid #06b6d4; }
+        
+        .pipe-system { position: absolute; right: -40px; top: 0; width: 40px; height: 100%; border-right: 6px solid #64748b; border-bottom: 6px solid #64748b; border-radius: 0 0 10px 0; }
+        .filter-box { position: absolute; right: -15px; top: 40%; width: 30px; height: 30px; background: #fbbf24; border-radius: 4px; box-shadow: 0 0 10px rgba(251,191,36,0.3); }
+
+        .tank-visual { position: absolute; right: -150px; bottom: 0; width: 100px; height: 120px; background: rgba(2, 6, 23, 0.8); border: 3px solid #06b6d4; border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; box-shadow: 0 0 20px rgba(6, 182, 212, 0.2); }
+        .water-level { width: 100%; height: 0%; background: linear-gradient(to top, #0284c7, #38bdf8); transition: height 2s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* SAĞ PANEL: Metrikler */
+        .budget-box { background: #020617; border: 1px solid #fbbf24; border-radius: 8px; padding: 1rem; text-align: center; margin-bottom: 1.5rem; }
+        .budget-val { font-size: 2rem; font-family: 'Chakra Petch', sans-serif; color: #fbbf24; font-weight: bold; }
+        .budget-label { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; }
+
+        .stat-row { display: flex; justify-content: space-between; margin-bottom: 0.8rem; padding-bottom: 0.5rem; border-bottom: 1px solid #1e293b; }
+        .stat-lbl { color: #cbd5e1; font-size: 0.9rem; }
+        .stat-num { color: #06b6d4; font-weight: bold; font-family: 'Chakra Petch', sans-serif; font-size: 1.1rem; }
+
+        .terminal { flex: 1; background: #000; border: 1px solid #334155; border-radius: 6px; padding: 0.8rem; overflow-y: auto; font-family: 'Chakra Petch', monospace; font-size: 0.85rem; color: #94a3b8; display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+        .log-l { border-left: 2px solid #475569; padding-left: 8px; }
+        .log-l.err { border-color: #ef4444; color: #fca5a5; }
+        .log-l.ok { border-color: #10b981; color: #6ee7b7; }
+
+        .run-btn {
+            width: 100%; padding: 1.2rem; background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none; border-radius: 8px; color: #fff;
+            font-size: 1.2rem; font-family: 'Chakra Petch', sans-serif; font-weight: bold; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 20px rgba(14, 165, 233, 0.3);
+        }
+        .run-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 15px 25px rgba(14, 165, 233, 0.5); }
+        .run-btn:disabled { background: #334155; color: #64748b; box-shadow: none; cursor: not-allowed; }
+
+        /* Modals & Tutorial */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 100; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .modal.show { opacity: 1; visibility: visible; }
+        .modal-content { background: #0f172a; border: 2px solid #06b6d4; padding: 2.5rem; border-radius: 16px; text-align: center; max-width: 450px; position: relative; box-shadow: 0 0 50px rgba(6, 182, 212, 0.2); }
+        
+        .close-btn { position: absolute; top: 15px; right: 20px; background: transparent; border: none; color: #64748b; font-size: 1.5rem; cursor: pointer; transition: 0.2s; }
+        .close-btn:hover { color: #ef4444; transform: scale(1.2); }
+
+        .slider-wrapper { position: relative; width: 100%; margin-top: 1rem; }
+        .slide-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.1); border: none; color: #f8fafc; font-size: 1.2rem; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; z-index: 10; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        .slide-arrow:hover { background: #06b6d4; color: #000; }
+        .slide-arrow.left { left: -15px; }
+        .slide-arrow.right { right: -15px; }
+
+        .tutorial-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 1rem; padding-bottom: 1rem; }
+        .tutorial-slider::-webkit-scrollbar { display: none; }
+        .tut-slide { min-width: 100%; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.3); padding: 2rem 1.5rem; border-radius: 8px; border: 1px solid #1e293b; }
+        .tut-slide h3 { color: #06b6d4; margin: 1rem 0 0.5rem; font-size: 1.3rem; font-family: 'Chakra Petch', sans-serif; }
+        .tut-slide p { color: #cbd5e1; font-size: 1rem; line-height: 1.5; margin: 0; }
+
+        .tut-dots { display: flex; justify-content: center; gap: 8px; margin-top: 5px; }
+        .dot { width: 8px; height: 8px; background: #334155; border-radius: 50%; transition: 0.3s; }
+        .dot.active { background: #06b6d4; width: 16px; border-radius: 4px; }
+
+        .pwd-box { background: rgba(0,0,0,0.5); border: 2px dashed #06b6d4; padding: 1rem; font-size: 2.5rem; letter-spacing: 5px; color: #06b6d4; font-weight: bold; font-family: 'Chakra Petch', sans-serif; margin: 1.5rem 0; cursor: pointer; transition: 0.2s; }
+        .pwd-box:hover { background: rgba(6, 182, 212, 0.1); }
+        .res-btn-fail { background: transparent; border: 2px solid #ef4444; color: #ef4444; padding: 0.8rem 2rem; border-radius: 8px; font-weight: bold; font-family: 'Chakra Petch', sans-serif; font-size: 1.1rem; cursor: pointer; transition: 0.3s; }
+        .res-btn-fail:hover { background: #ef4444; color: #000; }
+
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h1>YAĞMUR SUYU AVCISI</h1>
+    <div class="nav-right">
+        <button class="sys-btn help-btn" onclick="openTutorial()">?</button>
+        <button id="fsBtn" class="sys-btn" onclick="toggleFS()">⛶ TAM EKRAN</button>
+    </div>
+</div>
+
+<div class="dashboard">
+    
+    <div class="panel">
+        <h2 class="panel-title">MÜHENDİSLİK BİLEŞENLERİ</h2>
+        
+        <div class="category-group">
+            <div class="category-name">🌧️ Çatı ve Oluk Sistemi</div>
+            <div class="part-card" onclick="selectPart('gutter', 0)" id="g0">
+                <div class="part-info"><h4>PVC Standart</h4><p>Verim: %60 Toplama</p></div><div class="part-price">2000₺</div>
+            </div>
+            <div class="part-card" onclick="selectPart('gutter', 1)" id="g1">
+                <div class="part-info"><h4>Alüminyum Geniş</h4><p>Verim: %80 Toplama</p></div><div class="part-price">4000₺</div>
+            </div>
+            <div class="part-card" onclick="selectPart('gutter', 2)" id="g2">
+                <div class="part-info"><h4>Titanyum Akıllı Oluk</h4><p>Verim: %95 Toplama</p></div><div class="part-price">7000₺</div>
+            </div>
+        </div>
+
+        <div class="category-group">
+            <div class="category-name">🛡️ Filtrasyon Ünitesi</div>
+            <div class="part-card" onclick="selectPart('filter', 0)" id="f0">
+                <div class="part-info"><h4>Basit Elek</h4><p>Geçirgenlik: %65</p></div><div class="part-price">1500₺</div>
+            </div>
+            <div class="part-card" onclick="selectPart('filter', 1)" id="f1">
+                <div class="part-info"><h4>Kum & Karbon</h4><p>Geçirgenlik: %85</p></div><div class="part-price">3500₺</div>
+            </div>
+            <div class="part-card" onclick="selectPart('filter', 2)" id="f2">
+                <div class="part-info"><h4>Nano Membran</h4><p>Geçirgenlik: %98</p></div><div class="part-price">6000₺</div>
+            </div>
+        </div>
+
+        <div class="category-group">
+            <div class="category-name">🛢️ Depolama Tankı</div>
+            <div class="part-card" onclick="selectPart('tank', 0)" id="t0">
+                <div class="part-info"><h4>Plastik Tank</h4><p>Kapasite: 2.000L</p></div><div class="part-price">2500₺</div>
+            </div>
+            <div class="part-card" onclick="selectPart('tank', 1)" id="t1">
+                <div class="part-info"><h4>Fiberglas Tank</h4><p>Kapasite: 5.000L</p></div><div class="part-price">5500₺</div>
+            </div>
+            <div class="part-card" onclick="selectPart('tank', 2)" id="t2">
+                <div class="part-info"><h4>Betonarme Sarnıç</h4><p>Kapasite: 10.000L</p></div><div class="part-price">9000₺</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" style="background: rgba(2,6,23,0.8);">
+        <h2 class="panel-title" style="text-align: center; border: none;">MÜLK GÖRSELLEŞTİRME</h2>
+        <div class="sim-container">
+            <div class="cloud" id="animCloud">☁️☁️</div>
+            <div class="rain-area" id="animRain">
+                </div>
+            
+            <div class="house">
+                <div class="roof" id="visRoof"></div>
+                <div class="pipe-system"></div>
+                <div class="filter-box" id="visFilter"></div>
+                
+                <div class="tank-visual" id="visTank">
+                    <div class="water-level" id="animWater"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2 class="panel-title">SİSTEM ANALİZİ</h2>
+        
+        <div class="budget-box">
+            <div class="budget-label">Kalan Bütçe</div>
+            <div class="budget-val" id="valBudget">17.000 ₺</div>
+        </div>
+
+        <div class="stat-row">
+            <span class="stat-lbl">Yıllık Beklenen Yağış:</span>
+            <span class="stat-num">15.000 L</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-lbl">Sistem Verimliliği:</span>
+            <span class="stat-num" id="valEff">%0</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-lbl">Depo Kapasitesi:</span>
+            <span class="stat-num" id="valCap">0 L</span>
+        </div>
+        <div class="stat-row" style="border: none; margin-bottom: 1.5rem;">
+            <span class="stat-lbl" style="color:#fbbf24;">Hedef Hasat:</span>
+            <span class="stat-num" style="color:#fbbf24;">9.000 L</span>
+        </div>
+
+        <button class="run-btn" id="btnRun" disabled onclick="runSimulation()">YILLIK TESTİ BAŞLAT</button>
+
+        <h2 class="panel-title" style="margin-top: 1.5rem;">TERMİNAL</h2>
+        <div class="terminal" id="logTerminal">
+            <div class="log-l">> Sistem başlatıldı. Bütçe limitlerine dikkat et.</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal show" id="tutorialModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeTutorial()">✖</button>
+        <h2 style="color: #06b6d4; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">SİSTEM REHBERİ</h2>
+        
+        <div class="slider-wrapper">
+            <button class="slide-arrow left" onclick="moveTutorial(-1)">&#10094;</button>
+            <div class="tutorial-slider" id="tutSlider">
+                <div class="tut-slide">
+                    <div style="font-size: 3rem;">⛈️</div>
+                    <h3>Görevin Nedir?</h3>
+                    <p>Çatıya düşen yıllık <strong>15.000 Litre</strong> yağmur suyunu toplayıp filtreleyerek depolamalısın. Hedefin en az <strong>9.000 Litre</strong> temiz su hasat etmek.</p>
+                </div>
+                <div class="tut-slide">
+                    <div style="font-size: 3rem;">💰</div>
+                    <h3>Mühendislik Matematiği</h3>
+                    <p>Elinde <strong>17.000 ₺</strong> bütçe var. En pahalı parçaları aynı anda alamazsın. Oluk verimi, filtre geçirgenliği ve depo hacmi arasında kusursuz dengeyi bulmalısın.</p>
+                </div>
+                <div class="tut-slide">
+                    <div style="font-size: 3rem;">💧</div>
+                    <h3>Dikkat Et!</h3>
+                    <p>Düşük kapasiteli depo alırsan su taşar ve israf olur. Kötü filtre alırsan su temizlenmeden atılır. Seçimlerini yap ve yıllık testi başlat!</p>
+                </div>
+            </div>
+            <button class="slide-arrow right" onclick="moveTutorial(1)">&#10095;</button>
+        </div>
+        
+        <div class="tut-dots">
+            <span class="dot active"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="resultModal">
+    <div class="modal-content" id="resBox">
+        <div id="resIcon" style="font-size: 4rem; margin-bottom: 1rem;"></div>
+        <h2 id="resTitle" style="color: #fff; margin-bottom: 1rem; font-family: 'Chakra Petch', sans-serif;">-</h2>
+        <p id="resDesc" style="color: #94a3b8; font-size: 1rem; line-height: 1.5; margin-bottom: 1.5rem;"></p>
+        
+        <div id="pwdSection" style="display:none;">
+            <div class="pwd-box" onclick="navigator.clipboard.writeText('hasat'); alert('Kopyalandı!');">hasat</div>
+        </div>
+
+        <button class="res-btn-fail" id="resBtn" onclick="location.reload()">Sistemi Sıfırla</button>
+    </div>
+</div>
+
+<script>
+    // Tam Ekran Kontrolü
+    function toggleFS() {
+        const btn = document.getElementById('fsBtn');
+        if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(()=>{}); btn.innerHTML = "✖ ÇIKIŞ"; } 
+        else { if (document.exitFullscreen) { document.exitFullscreen(); btn.innerHTML = "⛶ TAM EKRAN"; } }
+    }
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.getElementById('fsBtn').innerHTML = "⛶ TAM EKRAN"; });
+
+    // Tutorial Kontrolü
+    function closeTutorial() { document.getElementById('tutorialModal').classList.remove('show'); }
+    function openTutorial() { document.getElementById('tutorialModal').classList.add('show'); }
+    
+    const tutSlider = document.getElementById('tutSlider');
+    const dots = document.querySelectorAll('.dot');
+    function moveTutorial(dir) { tutSlider.scrollBy({ left: dir * tutSlider.clientWidth, behavior: 'smooth' }); }
+    tutSlider.addEventListener('scroll', () => {
+        let index = Math.round(tutSlider.scrollLeft / tutSlider.clientWidth);
+        dots.forEach(d => d.classList.remove('active'));
+        if(dots[index]) dots[index].classList.add('active');
+    });
+
+    function log(text, type = '') {
+        const term = document.getElementById('logTerminal');
+        const entry = document.createElement('div');
+        entry.className = `log-l ${type}`;
+        entry.innerText = `> ${text}`;
+        term.prepend(entry);
+    }
+
+    // Oyun Veritabanı
+    const parts = {
+        gutter: [ { p: 2000, e: 0.60, c: '#64748b' }, { p: 4000, e: 0.80, c: '#94a3b8' }, { p: 7000, e: 0.95, c: '#e2e8f0' } ],
+        filter: [ { p: 1500, e: 0.65, c: '#78350f' }, { p: 3500, e: 0.85, c: '#d97706' }, { p: 6000, e: 0.98, c: '#fef08a' } ],
+        tank: [ { p: 2500, cap: 2000, h: '40px' }, { p: 5500, cap: 5000, h: '80px' }, { p: 9000, cap: 10000, h: '120px' } ]
+    };
+
+    let selection = { gutter: null, filter: null, tank: null };
+    const maxBudget = 17000;
+    const totalRain = 15000;
+    const targetHarvest = 9000;
+
+    function selectPart(category, index) {
+        selection[category] = index;
+        
+        // UI Güncelleme (Sol Panel)
+        document.querySelectorAll(`[id^="${category.charAt(0)}"]`).forEach(el => el.classList.remove('active'));
+        document.getElementById(`${category.charAt(0)}${index}`).classList.add('active');
+
+        // Görsel Güncelleme (Orta Panel)
+        if(category === 'gutter') document.getElementById('visRoof').style.borderBottomColor = parts.gutter[index].c;
+        if(category === 'filter') document.getElementById('visFilter').style.backgroundColor = parts.filter[index].c;
+        if(category === 'tank') document.getElementById('visTank').style.height = parts.tank[index].h;
+
+        calculateSystem();
+    }
+
+    function calculateSystem() {
+        let cost = 0; let effG = 0; let effF = 0; let cap = 0;
+        
+        if (selection.gutter !== null) { cost += parts.gutter[selection.gutter].p; effG = parts.gutter[selection.gutter].e; }
+        if (selection.filter !== null) { cost += parts.filter[selection.filter].p; effF = parts.filter[selection.filter].e; }
+        if (selection.tank !== null) { cost += parts.tank[selection.tank].p; cap = parts.tank[selection.tank].cap; }
+
+        let remBudget = maxBudget - cost;
+        const bVal = document.getElementById('valBudget');
+        bVal.innerText = remBudget + ' ₺';
+        bVal.style.color = remBudget < 0 ? '#ef4444' : '#fbbf24';
+
+        let totalEff = Math.round(effG * effF * 100);
+        document.getElementById('valEff').innerText = `%${totalEff}`;
+        document.getElementById('valCap').innerText = `${cap} L`;
+
+        const btn = document.getElementById('btnRun');
+        if (selection.gutter !== null && selection.filter !== null && selection.tank !== null && remBudget >= 0) {
+            btn.disabled = false;
+        } else {
+            btn.disabled = true;
+        }
+    }
+
+    function createRain() {
+        const area = document.getElementById('animRain');
+        area.innerHTML = '';
+        area.style.display = 'block';
+        for(let i=0; i<30; i++) {
+            let drop = document.createElement('div');
+            drop.className = 'rain-drop';
+            drop.style.left = Math.random() * 100 + '%';
+            drop.style.animationDuration = (Math.random() * 0.3 + 0.2) + 's';
+            drop.style.animationDelay = Math.random() * 0.5 + 's';
+            area.appendChild(drop);
+        }
+    }
+
+    function runSimulation() {
+        document.getElementById('btnRun').disabled = true;
+        document.getElementById('animCloud').classList.add('storm');
+        createRain();
+        log("Yıllık yağış simülasyonu başlatıldı...", "sys");
+
+        const g = parts.gutter[selection.gutter].e;
+        const f = parts.filter[selection.filter].e;
+        const tankCap = parts.tank[selection.tank].cap;
+
+        // Hesaplamalar
+        let captured = totalRain * g; // Çatıdan toplanan
+        let filtered = captured * f;  // Filtreden geçen
+        let stored = Math.min(filtered, tankCap); // Depoya sığan
+        let wasted = filtered - stored; // Taşan su
+
+        setTimeout(() => {
+            const wFill = document.getElementById('animWater');
+            wFill.style.height = (stored / tankCap) * 100 + '%';
+            
+            setTimeout(() => {
+                document.getElementById('animCloud').classList.remove('storm');
+                document.getElementById('animRain').style.display = 'none';
+                
+                log(`Toplanan: ${Math.round(captured)}L | Temizlenen: ${Math.round(filtered)}L`);
+                if (wasted > 0) log(`DİKKAT! Depo doldu, ${Math.round(wasted)}L temiz su taştı/israf oldu.`, 'err');
+
+                setTimeout(() => evaluateResult(stored, wasted), 1000);
+            }, 2000);
+        }, 500);
+    }
+
+    function evaluateResult(stored, wasted) {
+        if (stored >= targetHarvest) {
+            endGame(true, "MÜKEMMEL HASAT", `Sistemin harika çalıştı! Hedefi aşarak tam ${Math.round(stored)} Litre temiz suyu başarıyla depoladın. Geleceğin suyunu güvenceye aldın.`);
+            log(`BAŞARILI: ${Math.round(stored)}L depolandı.`, 'ok');
+        } else {
+            if (wasted > 0) {
+                endGame(false, "KAPASİTE YETERSİZ", `Sistemin suyu topladı ve temizledi ancak depon (${parts.tank[selection.tank].cap}L) çok küçük olduğu için su taştı. Sadece ${Math.round(stored)} Litre biriktirebildin.`);
+            } else {
+                endGame(false, "SİSTEM VERİMSİZ", `Parçaların kalitesi yeterli değildi. Yağmurun çoğu oluklardan kaçtı veya filtrede takıldı. Sadece ${Math.round(stored)} Litre biriktirebildin (Hedef: ${targetHarvest}L). Bütçeni daha iyi dağıt.`);
+            }
+            log(`BAŞARISIZ: ${Math.round(stored)}L depolandı.`, 'err');
+        }
+    }
+
+    function endGame(isWin, title, desc) {
+        const m = document.getElementById('resultModal');
+        const box = document.getElementById('resBox');
+        
+        document.getElementById('resIcon').innerText = isWin ? '🏆' : '⚠️';
+        document.getElementById('resTitle').innerText = title;
+        document.getElementById('resDesc').innerText = desc;
+        
+        if(isWin) {
+            box.style.borderColor = '#06b6d4';
+            document.getElementById('pwdSection').style.display = 'block';
+            document.getElementById('resBtn').style.display = 'none';
+        } else {
+            box.style.borderColor = '#ef4444';
+        }
+        m.classList.add('show');
+    }
+</script>
+
+</body>
+</html>
